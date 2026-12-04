@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="StockGuard.API/StockGuard.API.csproj" />
+  <Project Path="StockGuard.Application/StockGuard.Application.csproj" />
+  <Project Path="StockGuard.Domain/StockGuard.Domain.csproj" />
+  <Project Path="StockGuard.Infrastructure/StockGuard.Infrastructure.csproj" />
+  <Project Path="StockGuard.Tests/StockGuard.Tests.csproj" />
+</Solution>

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "NoJkDm1EEss=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\LENOVO\\Desktop\\smallProjects\\StockGuard\\StockGuard.API\\StockGuard.API.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\LENOVO\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.14\\microsoft.aspnetcore.openapi.10.0.14.nupkg.sha512",
+    "C:\\Users\\LENOVO\\.nuget\\packages\\microsoft.openapi\\2.12.2\\microsoft.openapi.2.12.2.nupkg.sha512"
+  ],
+  "logs": []
+}
