@@ -26,10 +26,10 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Restore dependencies
-        run: dotnet restore StockGuard.sln
+        run: dotnet restore StockGuard.slnx
 
       - name: Build solution
-        run: dotnet build StockGuard.sln --configuration Release --no-restore
+        run: dotnet build StockGuard.slnx --configuration Release --no-restore
 
       - name: Run tests
-        run: dotnet test StockGuard.sln --configuration Release --no-build --verbosity normal
+        run: dotnet test StockGuard.slnx --configuration Release --no-build --verbosity normal
