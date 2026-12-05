@@ -34,8 +34,14 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Verify frontend files
+        run: |
+          echo "Checking frontend directory..."
+          ls -la frontend
+          test -f frontend/index.html
+
       - name: Upload frontend files
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: './frontend'
 
