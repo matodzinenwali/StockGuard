@@ -8,7 +8,7 @@ public class StockGuardDbContext : DbContext
     public StockGuardDbContext(
         DbContextOptions<StockGuardDbContext> options) : base(options) { }
 
-    public DbSet<Product>Pproducts => Set<Product>();
+    public DbSet<Product> Products => Set<Product>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
@@ -17,13 +17,26 @@ public class StockGuardDbContext : DbContext
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<Order>()
-        .HasMany(o => o.OrderItems)
-        .WithOne(oi => oi.Order)
-        .HasForeignKey(oi => oi.OrderId);
+            .HasMany(o => o.OrderItems)
+            .WithOne(oi => oi.Order)
+            .HasForeignKey(oi => oi.OrderId);
 
         modelBuilder.Entity<OrderItem>()
             .HasOne(o => o.Product)
             .WithMany()
-            .HasForeignKey(oi => oi.ProductId);
+            .HasForeignKey(oi => oi.ProductId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Product>()
+            .Property(p => p.Price)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<OrderItem>()
+            .Property(p => p.UnitPrice)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<Product>()
+            .Property(p => p.RowVersion)
+            .IsRowVersion();
     }
 }
