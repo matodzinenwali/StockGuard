@@ -18,4 +18,9 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\StockGuard.Application\StockGuard.Application.csproj" />
+    <ProjectReference Include="..\StockGuard.Domain\StockGuard.Domain.csproj" />
+  </ItemGroup>
+
 </Project>
