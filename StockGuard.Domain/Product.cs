@@ -14,7 +14,7 @@ public class Product
     public int StockQuantity { get; set; }
 	public byte[] RowVersion { get; set; } = [];
     public bool IsActive { get; set; } = true;
-    public DateTime CreatedAt { get; set; }
+	public DateTime CreatedAt { get; set; } = DateTime.Now;
 
 	public bool CanPurchase(int quantity)
 	{
