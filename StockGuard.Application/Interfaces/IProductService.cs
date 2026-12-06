@@ -7,5 +7,5 @@ public interface IProductService
 {
     Task<IReadOnlyList<ProductResponseDto>> GetAllProductsAsync();
     Task<ProductResponseDto?> GetProductByIdAsync(int id);
-
+    Task<ProductResponseDto> CreateProductAsync(CreateProductRequestDto createProductRequestDto);
 }

@@ -40,4 +40,34 @@ public class ProductService(IProductRepository productRepository) : IProductServ
             IsActive = product.IsActive
         };
     }
+
+    public async Task<ProductResponseDto> CreateProductAsync(CreateProductRequestDto createProductRequestDto)
+    {
+        // 1. Convert request DTO into Product entity
+        Product product = new Product
+        {
+            Name = createProductRequestDto.Name,
+            Description = createProductRequestDto.Description,
+            Price = createProductRequestDto.Price,
+            StockQuantity = createProductRequestDto.StockQuantity
+        };
+
+
+        // 2. Pass Product entity to repository and save it
+        await productRepository.AddProductAsync(product);
+        await productRepository.SaveChangesAsync();
+
+        // 3. Convert saved Product entity into ProductResponseDto and return
+        ProductResponseDto productResponseDto = new ProductResponseDto 
+        {
+            ProductId = product.ProductId,
+            Name = product.Name,
+            Description = product.Description,
+            Price = product.Price,
+            StockQuantity = product.StockQuantity,
+            IsActive = product.IsActive
+        };
+
+        return productResponseDto;
+    }
 }
