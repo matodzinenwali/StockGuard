@@ -107,4 +107,54 @@ public class ProductServiceTests
 
         Assert.Null(result);
     }
+
+    [Fact]
+    public async Task CreateProductAsync_ShouldCreateAndReturnProduct()
+    {
+        var product = new Product
+        {
+            Name = "Monitor",
+            Description = "27-inch smart gaming monitor",
+            Price = 8500,
+            StockQuantity = 17
+        };
+
+        //It.IsAny<Product>() tells Moq to accept any Product object passed to that method.
+        _mockProductRepository
+            .Setup(repo => repo.AddProductAsync(It.IsAny<Product>()))
+            .Returns(Task.CompletedTask);
+
+        _mockProductRepository
+            .Setup(repo => repo.SaveChangesAsync())
+            .Returns(Task.CompletedTask);
+
+        _mockProductRepository
+            .Setup(repo => repo.AddProductAsync(It.IsAny<Product>()))
+            .Callback<Product>(p => p.ProductId = 1)
+            .Returns(Task.CompletedTask);
+
+        var result = await _productService.CreateProductAsync(new CreateProductRequestDto
+        {
+            Name = product.Name,
+            Description = product.Description,
+            Price = product.Price,
+            StockQuantity = product.StockQuantity
+        });
+
+        Assert.NotNull(result);
+        Assert.Equal("Monitor", result.Name);
+        Assert.Equal("27-inch smart gaming monitor", result.Description);
+        Assert.Equal(8500, result.Price);
+        Assert.Equal(17, result.StockQuantity);
+        Assert.IsType<ProductResponseDto>(result);
+        Assert.Equal(1, result.ProductId);
+
+        _mockProductRepository.Verify(
+            repo => repo.AddProductAsync(It.IsAny<Product>()),
+            Times.Once);
+
+        _mockProductRepository.Verify(
+            repo => repo.SaveChangesAsync(),
+            Times.Once);
+    }
 }
