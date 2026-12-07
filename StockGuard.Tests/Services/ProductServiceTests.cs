@@ -3,7 +3,6 @@ using StockGuard.Application.DTOs.Products;
 using StockGuard.Application.Interfaces;
 using StockGuard.Application.Services;
 using StockGuard.Domain;
-using Xunit;
 
 namespace StockGuard.Tests.Services;
 

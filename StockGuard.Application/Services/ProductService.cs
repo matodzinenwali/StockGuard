@@ -70,4 +70,34 @@ public class ProductService(IProductRepository productRepository) : IProductServ
 
         return productResponseDto;
     }
+
+    public async Task<ProductResponseDto?> UpdateProductAsync(
+        int id,
+        UpdateProductRequestDto updateProductRequestDto)
+        {
+            var product = await productRepository.GetProductByIdAsync(id);
+
+            if (product == null)
+                return null;
+
+            // Update the tracked product entity
+            product.Name = updateProductRequestDto.Name;
+            product.Description = updateProductRequestDto.Description;
+            product.Price = updateProductRequestDto.Price;
+            product.StockQuantity = updateProductRequestDto.StockQuantity;
+
+            // Persist changes to the database
+            await productRepository.SaveChangesAsync();
+
+            // Return the updated product
+            return new ProductResponseDto
+            {
+                ProductId = product.ProductId,
+                Name = product.Name,
+                Description = product.Description,
+                Price = product.Price,
+                StockQuantity = product.StockQuantity,
+                IsActive = product.IsActive
+            };
+    }
 }
