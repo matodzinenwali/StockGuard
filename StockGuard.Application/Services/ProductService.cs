@@ -100,4 +100,16 @@ public class ProductService(IProductRepository productRepository) : IProductServ
                 IsActive = product.IsActive
             };
     }
+
+    public async Task<bool> DeactivateProductAsync(int id)
+    {
+        var product = await productRepository.GetProductByIdAsync(id);
+
+        if (product == null)
+            return false;
+        
+        product.IsActive = false;
+        await productRepository.SaveChangesAsync();
+        return true;
+    }
 }

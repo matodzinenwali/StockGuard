@@ -208,4 +208,42 @@ public class ProductServiceTests
 
         Assert.Null(result);
     }
+
+    [Fact]
+    public async Task DeactivateProductAsync_ShouldReturnTrue_WhenProductExists()
+    {
+        var existingProduct = new Product
+        {
+            IsActive = true
+        };
+
+        _mockProductRepository
+            .Setup(repo => repo.GetProductByIdAsync(1))
+            .ReturnsAsync(existingProduct);
+
+        var result = await _productService.DeactivateProductAsync(1);
+
+        _mockProductRepository.Verify(
+            repo => repo.SaveChangesAsync(),
+            Times.Once);
+
+        Assert.False(existingProduct.IsActive);
+        Assert.True(result);
+    }
+
+    [Fact]
+    public async Task DeactivateProductAsync_ShouldReturnFalse_WhenProductDoesNotExist()
+    {
+        _mockProductRepository
+            .Setup(repo => repo.GetProductByIdAsync(0))
+            .ReturnsAsync((Product?)null);
+
+        var result = await _productService.DeactivateProductAsync(0);
+
+        _mockProductRepository.Verify(
+            repo => repo.SaveChangesAsync(),
+            Times.Never);
+
+        Assert.False(result);
+    }
 }

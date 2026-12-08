@@ -54,5 +54,13 @@ namespace StockGuard.API.Controllers
 
             return Ok(updatedProduct);
         }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeactivateProduct(int id)
+        {
+            var product = await _productService.DeactivateProductAsync(id);
+
+            return !product ? NotFound() : NoContent();
+        }
     }
 }

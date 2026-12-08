@@ -11,4 +11,5 @@ public interface IProductService
     Task<ProductResponseDto?> UpdateProductAsync(
     int id,
     UpdateProductRequestDto updateProductRequestDto);
+    Task<bool> DeactivateProductAsync(int id);
 }
