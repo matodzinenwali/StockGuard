@@ -43,5 +43,16 @@ namespace StockGuard.API.Controllers
                 new { id = product.ProductId },
                 product);
         }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateProduct(int id, UpdateProductRequestDto updateProductRequestDto)
+        {
+            var updatedProduct = await _productService.UpdateProductAsync(id, updateProductRequestDto);
+
+            if (updatedProduct == null)
+                return NotFound();
+
+            return Ok(updatedProduct);
+        }
     }
 }

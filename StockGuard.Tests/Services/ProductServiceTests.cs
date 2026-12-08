@@ -156,4 +156,56 @@ public class ProductServiceTests
             repo => repo.SaveChangesAsync(),
             Times.Once);
     }
+
+    [Fact]
+    public async Task UpdateProductAsync_ShouldUpdateAndReturnProduct()
+    {
+        var existingProduct = new Product
+        {
+            ProductId = 1,
+            Name = "Old Motherboard",
+            Description = "Old description",
+            Price = 2000,
+            StockQuantity = 10
+        };
+
+        _mockProductRepository
+            .Setup(repo => repo.GetProductByIdAsync(1))
+            .ReturnsAsync(existingProduct);
+
+        var result = await _productService.UpdateProductAsync(1, new UpdateProductRequestDto
+        {
+            Name = "Motherboard",
+            Description = "High-performance ATX gaming motherboard featuring an AM5 socket, DDR5 memory support up to 7200MHz.",
+            Price = 2450,
+            StockQuantity = 23
+        });
+
+        _mockProductRepository.Verify(
+            repo => repo.SaveChangesAsync(),
+            Times.Once);
+
+        Assert.IsType<ProductResponseDto>(result);
+        Assert.Equal("Motherboard", existingProduct.Name);
+        Assert.Equal("High-performance ATX gaming motherboard featuring an AM5 socket, DDR5 memory support up to 7200MHz.", existingProduct.Description);
+        Assert.Equal(2450, existingProduct.Price);
+        Assert.Equal(23, existingProduct.StockQuantity);
+        Assert.Equal(1, existingProduct.ProductId);
+    }
+
+    [Fact]
+    public async Task UpdateProductAsync_ShouldReturnNull_WhenProductDoesNotExist()
+    {
+        _mockProductRepository
+            .Setup(repo => repo.GetProductByIdAsync(0))
+            .ReturnsAsync((Product?)null);
+
+        var result = await _productService.UpdateProductAsync(0, new UpdateProductRequestDto { });
+
+        _mockProductRepository.Verify(
+            repo => repo.SaveChangesAsync(),
+            Times.Never);
+
+        Assert.Null(result);
+    }
 }
