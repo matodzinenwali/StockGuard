@@ -21,6 +21,7 @@ builder.Services.AddDbContext<StockGuardDbContext>(options =>
 // matching the lifetime of DbContext, which is not thread-safe.
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 
 var app = builder.Build();
 
