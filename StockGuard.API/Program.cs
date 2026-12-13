@@ -6,6 +6,13 @@ using StockGuard.Infrastructure.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Check whether the Azure SQL connection string is configured
+var connectionString = builder.Configuration
+    .GetConnectionString("AzureStockGuardDb");
+
+Console.WriteLine(
+    $"AzureStockGuardDb configured: {!string.IsNullOrWhiteSpace(connectionString)}");
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -13,11 +20,6 @@ builder.Services.AddControllers();
 
 builder.Services.AddOpenApi();
 
-var connectionString = builder.Configuration
-    .GetConnectionString("AzureStockGuardDb");
-
-Console.WriteLine(
-    $"AzureStockGuardDb configured: {!string.IsNullOrWhiteSpace(connectionString)}");
 builder.Services.AddDbContext<StockGuardDbContext>(options =>
     options.UseSqlServer(connectionString));
 
@@ -33,7 +35,7 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI();
 
-//Verify Database coonnection
+// Verify database connection
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider
@@ -64,5 +66,3 @@ app.UseHttpsRedirection();
 app.MapControllers();
 
 app.Run();
-
-
