@@ -11,6 +11,7 @@ public class OrderService(IOrderRepository orderRepository, IProductRepository p
     {
         Order order = new Order
         {
+            CreatedAt = DateTime.UtcNow,
             OrderItems = []
         };
 
@@ -23,6 +24,9 @@ public class OrderService(IOrderRepository orderRepository, IProductRepository p
 
             if (!product.CanPurchase(item.Quantity))
                 throw new InvalidOperationException("Product cannot be purchased.");
+
+            if (request.OrderItems == null || request.OrderItems.Count == 0)
+                throw new ArgumentException("An order must contain at least one item.");
 
             OrderItem orderItem = new OrderItem
             {
@@ -39,6 +43,8 @@ public class OrderService(IOrderRepository orderRepository, IProductRepository p
 
         decimal totalAmount = order.OrderItems.Sum(item =>
         item.Quantity * item.UnitPrice);
+
+        order.TotalAmount = totalAmount;
 
         await orderRepository.AddOrderAsync(order);
         await orderRepository.SaveChangesAsync();

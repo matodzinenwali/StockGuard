@@ -22,6 +22,7 @@ builder.Services.AddDbContext<StockGuardDbContext>(options =>
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddScoped<IOrderService, OrderService>();
 
 var app = builder.Build();
 
@@ -33,7 +34,6 @@ using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider
         .GetRequiredService<StockGuardDbContext>();
-
     try
     {
         bool connected = dbContext.Database.CanConnect();
