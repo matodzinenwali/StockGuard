@@ -13,9 +13,13 @@ builder.Services.AddControllers();
 
 builder.Services.AddOpenApi();
 
+var connectionString = builder.Configuration
+    .GetConnectionString("AzureStockGuardDb");
+
+Console.WriteLine(
+    $"AzureStockGuardDb configured: {!string.IsNullOrWhiteSpace(connectionString)}");
 builder.Services.AddDbContext<StockGuardDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("AzureStockGuardDb")));
+    options.UseSqlServer(connectionString));
 
 // Scoped: creates one repository instance per HTTP request,
 // matching the lifetime of DbContext, which is not thread-safe.
