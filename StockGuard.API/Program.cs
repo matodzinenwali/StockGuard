@@ -15,7 +15,7 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<StockGuardDbContext>(options =>
     options.UseSqlServer(
-        builder.Configuration.GetConnectionString("StockGuardDb")));
+        builder.Configuration.GetConnectionString("AzureStockGuardDb")));
 
 // Scoped: creates one repository instance per HTTP request,
 // matching the lifetime of DbContext, which is not thread-safe.
@@ -34,18 +34,18 @@ using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider
         .GetRequiredService<StockGuardDbContext>();
+
     try
     {
-        bool connected = dbContext.Database.CanConnect();
+        dbContext.Database.OpenConnection();
 
-        Console.WriteLine(
-            connected
-                ? "Successfully connected to SQL Server!"
-                : "Could not connect to SQL Server.");
+        Console.WriteLine("Successfully connected to Azure SQL!");
+
+        dbContext.Database.CloseConnection();
     }
     catch (Exception ex)
     {
-        Console.WriteLine($"Database connection failed: {ex.Message}");
+        Console.WriteLine($"Database connection failed: {ex}");
     }
 }
 
