@@ -132,13 +132,25 @@ window.StockGuard = window.StockGuard || {};
   }
 
   /** @param {{productId:number, quantity:number}[]} items */
-  async function createOrder(items) {
-    const data = await request(config.endpoints.orders, { method: 'POST', body: { items } });
-    if (!data || data.orderId === undefined) {
-      throw new ApiError('unexpected', { technical: 'Order response had no orderId' });
-    }
-    return { orderId: data.orderId, createdAt: data.createdAt, items: data.items || [] };
+
+async function createOrder(items) {
+  const data = await request(config.endpoints.orders, {
+    method: 'POST',
+    body: { orderItems: items }
+  });
+
+  if (!data || data.orderId === undefined) {
+    throw new ApiError('unexpected', { technical: 'Order response had no orderId' });
   }
+
+  return {
+    orderId: data.orderId,
+    createdAt: data.createdAt,
+    items: data.orderItems || [],
+    totalAmount: data.totalAmount
+  };
+}
+
 
   StockGuard.api = { ApiError, getProducts, createOrder };
 })();
