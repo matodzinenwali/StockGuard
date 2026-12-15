@@ -8,7 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Check whether the Azure SQL connection string is configured
 var connectionString = builder.Configuration
-    .GetConnectionString("AzureStockGuardDb");
+    .GetConnectionString("StockGuardDb");
 
 Console.WriteLine(
     $"AzureStockGuardDb configured: {!string.IsNullOrWhiteSpace(connectionString)}");
@@ -30,7 +30,20 @@ builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+    {
+        policy
+            .AllowAnyOrigin()
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 var app = builder.Build();
+
+app.UseCors("AllowFrontend");
 
 app.UseSwagger();
 app.UseSwaggerUI();
