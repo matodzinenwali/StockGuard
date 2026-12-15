@@ -77,8 +77,8 @@ public class OrderServiceTests
             OrderItems =
             [
                 new CreateOrderItemRequestDto { ProductId = 501, Quantity = 2 },
-            new CreateOrderItemRequestDto { ProductId = 502, Quantity = 1 },
-            new CreateOrderItemRequestDto { ProductId = 503, Quantity = 5 }
+                new CreateOrderItemRequestDto { ProductId = 502, Quantity = 1 },
+                new CreateOrderItemRequestDto { ProductId = 503, Quantity = 5 }
             ]
         };
 
