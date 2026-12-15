@@ -1,15 +1,14 @@
+
 /*
  * cart.js - a lightweight cart kept in the browser.
  *
- * Only { productId, quantity } is stored. Prices and stock are always read
- * from the latest product list, so the cart can never show a stale price.
- * Checkout sends the lines to POST /api/orders; the backend remains the
- * authority on stock and pricing.
+ * Only { productId, quantity } is stored.
+ * Prices and stock are always read from the latest product list.
+ * Checkout sends the lines to POST /api/orders.
  */
 window.StockGuard = window.StockGuard || {};
 
 (function () {
-  // The mode is part of the key so demo items never leak into a live cart.
   const storageKey = () => `stockguard.cart.${StockGuard.config.mode}`;
   const listeners = [];
   let lines = load();
@@ -17,10 +16,17 @@ window.StockGuard = window.StockGuard || {};
   function load() {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey()));
+
       if (!Array.isArray(saved)) return [];
-      return saved.filter((l) => Number.isInteger(l.productId) && Number.isInteger(l.quantity) && l.quantity > 0);
+
+      return saved.filter(
+        (l) =>
+          Number.isInteger(l.productId) &&
+          Number.isInteger(l.quantity) &&
+          l.quantity > 0
+      );
     } catch {
-      return []; // localStorage can be blocked or contain junk: start empty
+      return [];
     }
   }
 
@@ -28,23 +34,40 @@ window.StockGuard = window.StockGuard || {};
     try {
       localStorage.setItem(storageKey(), JSON.stringify(lines));
     } catch {
-      /* private browsing: the cart simply won't persist */
+      // Cart persistence is optional.
     }
+
     listeners.forEach((listener) => listener());
   }
 
-  const findLine = (productId) => lines.find((l) => l.productId === productId);
+  const findLine = (productId) =>
+    lines.find((l) => l.productId === productId);
 
-  function add(productId, quantity) {
+  function add(productId, quantity = 1) {
+    if (!Number.isInteger(productId) || !Number.isInteger(quantity) || quantity < 1) {
+      return;
+    }
+
     const line = findLine(productId);
-    if (line) line.quantity += quantity;
-    else lines.push({ productId, quantity });
+
+    if (line) {
+      line.quantity += quantity;
+    } else {
+      lines.push({ productId, quantity });
+    }
+
     save();
   }
 
   function setQuantity(productId, quantity) {
-    if (quantity < 1) return remove(productId);
+    if (!Number.isInteger(quantity)) return;
+
+    if (quantity < 1) {
+      return remove(productId);
+    }
+
     const line = findLine(productId);
+
     if (line) {
       line.quantity = quantity;
       save();
@@ -61,30 +84,49 @@ window.StockGuard = window.StockGuard || {};
     save();
   }
 
-  /** Drop lines for products that vanished and cap quantities to current stock. */
-  function reconcile(products) {
-    const before = JSON.stringify(lines);
-    lines = lines
-      .map((line) => {
-        const product = products.find((p) => p.id === line.productId);
-        if (!product || product.stock <= 0) return null;
-        return { ...line, quantity: Math.min(line.quantity, product.stock) };
-      })
-      .filter(Boolean);
-    if (JSON.stringify(lines) !== before) save();
-  }
+  /**
+   * Remove unavailable products and cap quantities
+   * to the latest available stock.
+   */
+function reconcile(products) {
+  const before = JSON.stringify(lines);
 
-  /** Cart lines joined with their product, ready to display. */
-  function getDetailedLines(products) {
-    return lines
-      .map((line) => ({ ...line, product: products.find((p) => p.id === line.productId) }))
-      .filter((line) => line.product);
-  }
+  lines = lines.map((line) => {
+    const product = products.find((p) => p.id === line.productId);
+
+    if (!product || !product.isActive || product.stock <= 0) {
+      return null;
+    }
+
+    return {
+      ...line,
+      quantity: Math.min(line.quantity, product.stock)
+    };
+  }).filter(Boolean);
+
+  if (JSON.stringify(lines) !== before) save();
+}
+
+  /**
+   * Join cart lines with their corresponding products.
+   */
+function getDetailedLines(products) {
+  return lines.map((line) => ({
+    ...line,
+    product: products.find((p) => p.id === line.productId)
+  })).filter((line) => line.product);
+}
 
   const getLines = () => lines.map((l) => ({ ...l }));
-  const getItemCount = () => lines.reduce((sum, l) => sum + l.quantity, 0);
+
+  const getItemCount = () =>
+    lines.reduce((sum, l) => sum + l.quantity, 0);
+
   const getSubtotal = (products) =>
-    getDetailedLines(products).reduce((sum, l) => sum + l.quantity * l.product.price, 0);
+    getDetailedLines(products).reduce(
+      (sum, l) => sum + l.quantity * l.product.price,
+      0
+    );
 
   StockGuard.cart = {
     add,
@@ -96,7 +138,14 @@ window.StockGuard = window.StockGuard || {};
     getDetailedLines,
     getItemCount,
     getSubtotal,
-    getQuantityFor: (productId) => (findLine(productId) ? findLine(productId).quantity : 0),
-    subscribe: (listener) => listeners.push(listener)
+
+    getQuantityFor: (productId) => {
+      const line = findLine(productId);
+      return line ? line.quantity : 0;
+    },
+
+    subscribe: (listener) => {
+      listeners.push(listener);
+    }
   };
 })();
