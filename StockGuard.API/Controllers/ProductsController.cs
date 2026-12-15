@@ -62,5 +62,23 @@ namespace StockGuard.API.Controllers
 
             return !product ? NotFound() : NoContent();
         }
+
+        [HttpPost("bulk")]
+        public async Task<IActionResult> CreateProducts(
+        [FromBody] List<CreateProductRequestDto> products)
+        {
+            if (products == null || products.Count == 0)
+                return BadRequest("At least one product is required.");
+
+            var createdProducts = new List<object>();
+
+            foreach (var productDto in products)
+            {
+                var product = await _productService.CreateProductAsync(productDto);
+                createdProducts.Add(product);
+            }
+
+            return Ok(createdProducts);
+        }
     }
 }
