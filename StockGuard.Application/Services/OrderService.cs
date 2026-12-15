@@ -7,8 +7,12 @@ namespace StockGuard.Application.Services;
 
 public class OrderService(IOrderRepository orderRepository, IProductRepository productRepository) : IOrderService
 {
+
     public async Task<OrderResponseDto> CreateOrderAsync(CreateOrderRequestDto request)
     {
+        if (request == null || request.OrderItems == null || request.OrderItems.Count == 0)
+            throw new ArgumentException("An order must contain at least one item.");
+
         Order order = new Order
         {
             CreatedAt = DateTime.UtcNow,
@@ -17,6 +21,9 @@ public class OrderService(IOrderRepository orderRepository, IProductRepository p
 
         foreach (var item in request.OrderItems)
         {
+            if (item.Quantity <= 0)
+                throw new ArgumentException("Quantity must be greater than zero.");
+
             var product = await productRepository.GetProductByIdAsync(item.ProductId);
 
             if (product == null)
@@ -24,9 +31,6 @@ public class OrderService(IOrderRepository orderRepository, IProductRepository p
 
             if (!product.CanPurchase(item.Quantity))
                 throw new InvalidOperationException("Product cannot be purchased.");
-
-            if (request.OrderItems == null || request.OrderItems.Count == 0)
-                throw new ArgumentException("An order must contain at least one item.");
 
             OrderItem orderItem = new OrderItem
             {
@@ -38,11 +42,10 @@ public class OrderService(IOrderRepository orderRepository, IProductRepository p
             order.OrderItems.Add(orderItem);
 
             product.StockQuantity -= item.Quantity;
-
         }
 
         decimal totalAmount = order.OrderItems.Sum(item =>
-        item.Quantity * item.UnitPrice);
+            item.Quantity * item.UnitPrice);
 
         order.TotalAmount = totalAmount;
 
@@ -63,6 +66,6 @@ public class OrderService(IOrderRepository orderRepository, IProductRepository p
                 Subtotal = item.Quantity * item.UnitPrice
             }).ToList()
         };
-
     }
+
 }
